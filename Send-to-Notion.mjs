@@ -1,12 +1,10 @@
-import { Client } from "@notionhq/client@~5.29.0"; // Notion SDK (5.29 is the last release that runs on Node 20)
+import { Client } from "@notionhq/client@~5.29.0"; // Notion SDK
 import { createPage, createNotionBuilder, buildRichTextObj, mentionDate } from "notion-helper@~1.3.33"; // Notion helper
 import {markdownToBlocks} from '@tryfabric/martian@~1.2.4'; // Markdown to Notion blocks
 import uploadFile from "./helpers/upload-file.mjs";
 
 import EMOJI from "./helpers/emoji.mjs"; // Emoji list
 
-// Notion API 2025-09-03 keeps a database's properties on its data source. Older configs saved a database ID,
-// so if the ID isn't a data source, look up the database and use its first data source.
 async function getDataSource(notion, id) {
     try {
         return await notion.dataSources.retrieve({ data_source_id: id });

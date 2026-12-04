@@ -759,7 +759,6 @@ This step works seamlessly with the **Send to Notion** step you likely see below
             this.transcription_model = "whisper-large-v3-turbo";
         }
 
-        // Anthropic → older Claude models in the model list have been retired. If one is still selected, switch to its current replacement.
         if (this.ai_service === "anthropic" && this.ai_model) {
             const retiredClaudeModels = {
                 "claude-3-5-haiku-latest": "claude-haiku-5-5",

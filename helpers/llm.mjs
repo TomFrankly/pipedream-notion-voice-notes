@@ -177,7 +177,6 @@ export default {
         async requestAnthropic({ model, prompt, systemMessage, temperature }) {
             const anthropic = new Anthropic({ apiKey: this.anthropic.$auth.api_key });
 
-            // Current Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5) reject custom temperature values, so temperature is not sent.
             const params = {
                 model: model ?? "claude-haiku-5-5",
                 max_tokens: 16000,
@@ -193,7 +192,6 @@ export default {
             try {
                 return await anthropic.messages.create(params);
             } catch (error) {
-                // A retired or mistyped model (e.g. an old Custom AI Model value) returns 404. Fall back to the current default.
                 if (error.status === 404 && params.model !== "claude-haiku-5-5") {
                     console.warn(`Anthropic model ${params.model} was not found (it may have been retired). Retrying with claude-haiku-5-5. Update the AI Model or Custom AI Model setting to stop seeing this warning.`);
                     try {
@@ -293,7 +291,6 @@ export default {
                     case "anthropic":
                         unifiedResponse.id = response.id;
                         unifiedResponse.model = response.model;
-                        // Newer Claude models can return thinking blocks before the text, so collect only the text blocks.
                         unifiedResponse.content = response.content
                             .filter((block) => block.type === "text")
                             .map((block) => block.text)
