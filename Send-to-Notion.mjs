@@ -1,16 +1,25 @@
-import { Client } from "@notionhq/client@4.0.2"; // Notion SDK
-import { createPage, createNotionBuilder, buildRichTextObj, mentionDate } from "notion-helper"; // Notion helper
-import {markdownToBlocks} from '@tryfabric/martian'; // Markdown to Notion blocks
+import { Client } from "@notionhq/client@~5.29.0"; // Notion SDK
+import { createPage, createNotionBuilder, buildRichTextObj, mentionDate } from "notion-helper@~1.3.33"; // Notion helper
+import {markdownToBlocks} from '@tryfabric/martian@~1.2.4'; // Markdown to Notion blocks
 import uploadFile from "./helpers/upload-file.mjs";
 
 import EMOJI from "./helpers/emoji.mjs"; // Emoji list
+
+async function getDataSource(notion, id) {
+    try {
+        return await notion.dataSources.retrieve({ data_source_id: id });
+    } catch (error) {
+        const database = await notion.databases.retrieve({ database_id: id });
+        return await notion.dataSources.retrieve({ data_source_id: database.data_sources[0].id });
+    }
+}
 
 export default {
     name: "Send to Notion",
     key: "send-to-notion",
     description: "A versatile action for sending data to Notion. Primarily used for sending the results of the Transcribe and Summarize action to Notion.",
     type: "action",
-    version: "0.0.78",
+    version: "0.0.79",
     props: {
         instructions: {
             type: "alert",
@@ -56,7 +65,7 @@ Finally, select the sections you'd like to include in your note and configure th
 							...(start_cursor ? { start_cursor } : {}),
 							page_size: 100,
 							filter: {
-								value: "database",
+								value: "data_source",
 								property: "object",
 							},
 							sorts: [
@@ -177,9 +186,7 @@ Finally, select the sections you'd like to include in your note and configure th
                 auth: this.notion.$auth.oauth_access_token,
             });
 
-            const database = await notion.databases.retrieve({
-                database_id: this.databaseID,
-            });
+            const database = await getDataSource(notion, this.databaseID);
 
             const properties = database.properties;
 
@@ -638,9 +645,7 @@ Finally, select the sections you'd like to include in your note and configure th
         // Fetch the properties from the configured database, and ensure all selected properties are present
         let databaseProperties;
         try {
-            databaseProperties = await notion.databases.retrieve({
-                database_id: this.databaseID,
-            });
+            databaseProperties = await getDataSource(notion, this.databaseID);
         } catch (error) {
             throw new Error(`Error occurred when attempting to check the configured Notion database and verify that all configured properties exist: ${error.message}`);
         }
@@ -916,7 +921,7 @@ Finally, select the sections you'd like to include in your note and configure th
         let page = createNotionBuilder({
             limitChildren: false,
         })
-            .parentDb(this.databaseID)
+            .parentDataSource(databaseProperties.id)
             .title(this.noteTitle, notionData.noteTitle)
 
         // If page icon is set, add it

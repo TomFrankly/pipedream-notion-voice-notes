@@ -1,7 +1,7 @@
 /* -- Imports -- */
 
 // Transcription and LLM clients
-import { createClient } from "@deepgram/sdk"; // Deepgram SDK
+import { createClient } from "@deepgram/sdk@^3.13.0"; // Deepgram SDK
 import { webvtt } from "@deepgram/captions"; // Deepgram WebVTT formatter
 import OpenAI from "openai"; // OpenAI SDK
 
@@ -84,7 +84,7 @@ export default {
 	description:
 		"Transcribes audio files, summarizes the transcript, and sends both transcript and summary to Notion.",
 	key: "notion-voice-notes",
-	version: "0.7.30",
+	version: "0.7.31",
 	type: "action",
 	props: {
 		notion: {

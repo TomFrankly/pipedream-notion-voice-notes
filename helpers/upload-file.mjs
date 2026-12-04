@@ -112,7 +112,7 @@ export default {
                 return "Error: File type not supported. Supported audio formats are: .aac, .mid, .midi, .mp3, .ogg, .wav, .wma, .m4a, .m4b";
             }
 
-            const apiVersion = "2022-06-28";
+            const apiVersion = "2025-09-03";
             const MAX_SINGLE_FILE_SIZE = 20 * 1024 * 1024; // 20MB
             let uploadId;
 
