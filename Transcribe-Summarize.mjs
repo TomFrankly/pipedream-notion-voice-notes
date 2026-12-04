@@ -9,7 +9,7 @@ export default {
     name: "Transcribe and Summarize",
     description: "A robust workflow for transcribing and optionally summarizing audio files",
     key: "transcribe-summarize",
-    version: "0.1.78",
+    version: "0.1.79",
     type: "action",
     props: {
         instructions: {
@@ -219,8 +219,8 @@ This step works seamlessly with the **Send to Notion** step you likely see below
                 },
                 anthropic: {
                     name: "Anthropic",
-                    recommended: "claude-3-5-haiku-latest",
-                    models: ["claude-3-5-haiku-latest", "claude-3-5-sonnet-latest", "claude-sonnet-4-0", "claude-opus-4-0"],
+                    recommended: "claude-haiku-5-5",
+                    models: ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
                     prop: "anthropic",
                     app: {
                         type: "app",
@@ -759,6 +759,20 @@ This step works seamlessly with the **Send to Notion** step you likely see below
             this.transcription_model = "whisper-large-v3-turbo";
         }
 
+        // Anthropic → older Claude models in the model list have been retired. If one is still selected, switch to its current replacement.
+        if (this.ai_service === "anthropic" && this.ai_model) {
+            const retiredClaudeModels = {
+                "claude-3-5-haiku-latest": "claude-haiku-5-5",
+                "claude-3-5-sonnet-latest": "claude-sonnet-5-5",
+                "claude-sonnet-4-0": "claude-sonnet-5-5",
+                "claude-opus-4-0": "claude-opus-5-5",
+            };
+            if (retiredClaudeModels[this.ai_model]) {
+                console.log(`Anthropic model ${this.ai_model} has been retired. Switching to ${retiredClaudeModels[this.ai_model]}.`);
+                this.ai_model = retiredClaudeModels[this.ai_model];
+            }
+        }
+
         console.log("Logging Settings...");
         const logSettings = {
             transcription_service: this.transcription_service,
@@ -801,7 +815,7 @@ This step works seamlessly with the **Send to Notion** step you likely see below
                     models: ["whisper-large-v3-turbo", "whisper-large-v3"]
                 },
                 google_gemini: {
-                    models: ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"]
+                    models: ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]
                 },
                 elevenlabs: {
                     models: ["scribe_v1"]
@@ -815,10 +829,10 @@ This step works seamlessly with the **Send to Notion** step you likely see below
                     models: ["gpt-4.1-nano", "gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini", "gpt-4o"]
                 },
                 anthropic: {
-                    models: ["claude-3-5-haiku-latest", "claude-3-5-sonnet-latest", "claude-sonnet-4-0", "claude-opus-4-0"]
+                    models: ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]
                 },
                 google_gemini: {
-                    models: ["gemini-2.0-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]
+                    models: ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]
                 },
                 groqcloud: {
                     models: ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]

@@ -1,9 +1,9 @@
 // Import LLM SDKs
-import OpenAI from "openai@~6.26.0"; // OpenAI SDK
+import OpenAI from "openai@~6.49.0"; // OpenAI SDK
 import Groq from "groq-sdk@~0.37.0"; // Groq SDK
-import { Anthropic } from '@anthropic-ai/sdk@~0.78.0';
-import { GoogleGenAI } from "@google/genai@~1.44.0";
-import Cerebras from '@cerebras/cerebras_cloud_sdk@~1.64.1'; // Cerebras SDK
+import { Anthropic } from '@anthropic-ai/sdk@~0.137.0';
+import { GoogleGenAI } from "@google/genai@~1.52.0";
+import Cerebras from '@cerebras/cerebras_cloud_sdk@~1.92.0'; // Cerebras SDK
 
 // Import local files
 import prompts from "./prompts.mjs";
@@ -12,7 +12,7 @@ import lang from "./languages.mjs";
 // Import utilities
 import retry from "async-retry@~1.3.3"; // Retry handler
 import Bottleneck from "bottleneck@~2.19.5";
-import { jsonrepair } from "jsonrepair@~3.13.2";
+import { jsonrepair } from "jsonrepair@~3.15.0";
 
 export default {
     methods: {
@@ -176,23 +176,32 @@ export default {
 
         async requestAnthropic({ model, prompt, systemMessage, temperature }) {
             const anthropic = new Anthropic({ apiKey: this.anthropic.$auth.api_key });
-            
-            try {
-                const response = await anthropic.messages.create({
-                    model: model ?? "claude-3-5-haiku-latest",
-                    max_tokens: 8000,
-                    messages: [
-                        {
-                            role: "user",
-                            content: prompt
-                        }
-                    ],
-                    system: systemMessage,
-                    temperature: temperature > 10 ? 1 : temperature > 1 ? Math.round(temperature / 10 * 10) / 10 : temperature
-                });
 
-                return response;
+            // Current Claude models (Haiku 5.5, Sonnet 5.5, Opus 5.5) reject custom temperature values, so temperature is not sent.
+            const params = {
+                model: model ?? "claude-haiku-5-5",
+                max_tokens: 16000,
+                messages: [
+                    {
+                        role: "user",
+                        content: prompt
+                    }
+                ],
+                system: systemMessage,
+            };
+
+            try {
+                return await anthropic.messages.create(params);
             } catch (error) {
+                // A retired or mistyped model (e.g. an old Custom AI Model value) returns 404. Fall back to the current default.
+                if (error.status === 404 && params.model !== "claude-haiku-5-5") {
+                    console.warn(`Anthropic model ${params.model} was not found (it may have been retired). Retrying with claude-haiku-5-5. Update the AI Model or Custom AI Model setting to stop seeing this warning.`);
+                    try {
+                        return await anthropic.messages.create({ ...params, model: "claude-haiku-5-5" });
+                    } catch (fallbackError) {
+                        throw new Error(`Anthropic request error: ${fallbackError.message}`);
+                    }
+                }
                 throw new Error(`Anthropic request error: ${error.message}`);
             }
         },
@@ -284,7 +293,11 @@ export default {
                     case "anthropic":
                         unifiedResponse.id = response.id;
                         unifiedResponse.model = response.model;
-                        unifiedResponse.content = response.content[0].text;
+                        // Newer Claude models can return thinking blocks before the text, so collect only the text blocks.
+                        unifiedResponse.content = response.content
+                            .filter((block) => block.type === "text")
+                            .map((block) => block.text)
+                            .join("");
                         unifiedResponse.usage = {
                             prompt_tokens: response.usage.input_tokens,
                             completion_tokens: response.usage.output_tokens,

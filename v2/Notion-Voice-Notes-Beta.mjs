@@ -15,7 +15,7 @@
 /* -- Imports -- */
 
 // Transcription and LLM clients
-import { createClient } from "@deepgram/sdk"; // Deepgram SDK
+import { createClient } from "@deepgram/sdk@^3.13.0"; // Deepgram SDK
 import { webvtt } from "@deepgram/captions"; // Deepgram WebVTT formatter
 import OpenAI from "openai"; // OpenAI SDK
 import Anthropic from "@anthropic-ai/sdk"; // Anthropic SDK
